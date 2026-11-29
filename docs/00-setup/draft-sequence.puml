@@ -1,0 +1,27 @@
+@startuml draft-sequence
+' ЭТАП 0. ЧЕРНОВИК сценария «Снять наличные» (10 минут).
+' Цель — увидеть, какие участники вообще нужны, а не получить точную модель.
+!include ../../_style.puml
+
+autonumber
+actor "Клиент" as C
+participant "Банкомат" as ATM
+participant "Кардридер" as CR
+participant "Хост банка" as HOST
+database "Журнал" as LOG
+
+C -> ATM : вставить карту
+ATM -> CR : прочитать PAN
+CR --> ATM : PAN
+C -> ATM : ввести PIN
+ATM -> HOST : авторизация (PAN, PIN-блок)
+alt связь есть
+  HOST --> ATM : OK, лимит 150 000
+else связи нет
+  ATM -> LOG : офлайн-проверка по стоп-листу
+end
+C -> ATM : сумма 5000
+ATM -> ATM : проверить лимит и кассеты
+ATM --> C : банкноты
+ATM -> HOST : подтверждение операции
+@enduml

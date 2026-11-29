@@ -1,0 +1,29 @@
+@startuml draft-usecase
+' ЭТАП 0. ЧЕРНОВИК (10 минут): только чтобы зафиксировать границы.
+' Осознанно грубый: без пакетов, без include/extend, без внешней системы.
+!include ../../_style.puml
+
+left to right direction
+
+actor "Клиент" as C
+actor "Инкассатор" as I
+actor "Оператор" as O
+
+usecase "Снять деньги" as U1
+usecase "Остаток" as U2
+usecase "Перевод" as U3
+usecase "Ввести PIN" as U4
+usecase "Инкассация" as U5
+usecase "Следить за банкоматом" as U6
+
+C --> U1
+C --> U2
+C --> U3
+C --> U4
+I --> U5
+O --> U6
+
+U1 ..> U4 : <<include>>
+U2 ..> U4 : <<include>>
+U3 ..> U4 : <<include>>
+@enduml
