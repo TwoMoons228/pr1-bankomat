@@ -1,0 +1,51 @@
+name: diagrams
+
+# Рендер всех PlantUML-диаграмм из docs/ в PNG и выкладка их артефактом.
+# Локально то же самое: java -jar plantuml.jar -charset UTF-8 -tpng docs
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Код
+        uses: actions/checkout@v4
+
+      - name: Java 21 (PlantUML)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Graphviz (раскладка диаграмм классов и компонентов)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq graphviz
+          dot -V
+
+      - name: PlantUML
+        run: |
+          curl -sL -o "$RUNNER_TEMP/plantuml.jar" \
+            https://github.com/plantuml/plantuml/releases/latest/download/plantuml.jar
+          java -jar "$RUNNER_TEMP/plantuml.jar" -version
+          java -jar "$RUNNER_TEMP/plantuml.jar" -testdot
+
+      - name: Рендер диаграмм
+        run: |
+          mkdir -p out
+          MAP=$(find docs -name '*.puml' -print)
+          echo "Файлов: $(echo "$MAP" | wc -l)"
+          java -jar "$RUNNER_TEMP/plantuml.jar" -charset UTF-8 -tpng -failfast2 -o "$PWD/out" $MAP
+          ls -la out
+
+      - name: Выкладка артефакта
+        uses: actions/upload-artifact@v4
+        with:
+          name: diagrams
+          path: out/
+          if-no-files-found: error
