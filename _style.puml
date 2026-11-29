@@ -92,3 +92,40 @@ skinparam note {
   FontColor #4A3B00
   FontSize 12
 }
+
+' ---- диаграмма деятельности (ПР2) ----
+skinparam activity {
+  BackgroundColor #F7FAFF
+  BorderColor #1A4D8F
+  FontColor #10243E
+  FontSize 12
+  DiamondBackgroundColor #FFF8E1
+  DiamondBorderColor #C9A227
+  BarColor #1A4D8F
+  ArrowColor #1A4D8F
+  StartColor #1A4D8F
+  EndColor #1A4D8F
+  PartitionBorderColor #8FA3BF
+  PartitionBackgroundColor #FBFCFE
+}
+skinparam swimlane {
+  BorderColor #8FA3BF
+  TitleBackgroundColor #E8F0FE
+  TitleFontColor #10243E
+  TitleFontSize 12
+}
+
+' ---- диаграмма конечного автомата (ПР2) ----
+skinparam state {
+  BackgroundColor #F7FAFF
+  BorderColor #1A4D8F
+  FontColor #10243E
+  FontSize 12
+  ArrowColor #1A4D8F
+  ArrowFontColor #3D5A80
+  ArrowFontSize 11
+  StartColor #1A4D8F
+  EndColor #1A4D8F
+  AttributeFontColor #3D5A80
+  AttributeFontSize 11
+}
