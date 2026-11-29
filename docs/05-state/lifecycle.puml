@@ -1,0 +1,70 @@
+@startuml lifecycle
+' ============================================================================
+'  ПР2, часть 3. Жизненный цикл объекта «Операция» (снятие наличных).
+'  Источники состояний: enum СтатусОперации из доменной модели ПР1
+'  (объявлен в ПР2), узлы объектов из object-flow.puml и исключения E1–E8
+'  из scenarios.md. Составное состояние «Выдача» скрывает три шага,
+'  которые клиенту и хосту не видны.
+' ============================================================================
+!include ../../_style.puml
+
+title Жизненный цикл операции «Снятие наличных»
+
+hide empty description
+
+state "Создана" as Created
+state "ОжиданиеАвторизации" as WaitAuth
+state "Авторизована" as Authorized
+state "Выдача" as Issue {
+  state "ПодборБанкнот" as Pick
+  state "БанкнотыВЛотке" as InTray
+  state "ВозвратБанкнот" as Returning
+
+  [*] --> Pick
+  Pick --> InTray : банкнотыПоданы()
+  InTray --> Returning : after(90 с) / затянутьБанкноты()
+  Returning --> Pick : клиентСогласился\n[другой номинал]
+  Returning --> [*]
+}
+state "Завершена" as Done
+state "Отменена" as Cancelled
+state "ОжидаетОтмены" as WaitCancel
+state "ВОчередиОфлайн" as OfflineQueue
+state "ОфлайнОтклонена" as OfflineRejected
+
+Created : entry / присвоитьНомер(); зафиксироватьВремя()
+Done : entry / списатьБанкнотыСКассет(); отправитьВХост()
+Cancelled : entry / зафиксироватьПричину()
+OfflineRejected : entry / передатьВРазбор()
+
+[*] --> Created
+
+Created --> WaitAuth : проверитьЛимит()\n[лимит не превышен]\n/ зарезервировать()
+Created --> Cancelled : проверитьЛимит()\n[лимит превышен]
+Created --> Cancelled : проверитьОстаток()\n[сумма > остатка]
+
+WaitAuth --> Authorized : ответХоста\n[код 00]
+WaitAuth --> Cancelled : ответХоста\n[код ≠ 00]\n/ снятьРезерв()
+WaitAuth --> Cancelled : отменить()\n[банкноты не поданы]
+WaitAuth --> OfflineQueue : after(3 с) / поставитьВОчередь()
+
+Authorized --> Issue : начатьВыдачу()\n[банкнот хватает]
+Authorized --> Cancelled : начатьВыдачу()\n[банкнот нет]\n/ снятьРезерв()
+Authorized --> WaitCancel : обрывСвязи() / поставитьЗапросОтмены()
+
+Issue --> Done : банкнотыЗабраны()\n[лоток пуст]
+Issue --> Cancelled : возвратЗавершён / снятьРезерв()
+Issue --> WaitCancel : обрывСвязи() / поставитьЗапросОтмены()
+
+WaitCancel --> Authorized : связьВосстановлена\n[хост подтвердил операцию]
+WaitCancel --> Cancelled : связьВосстановлена\n[отмена подтверждена]\n/ снятьРезерв()
+WaitCancel --> OfflineQueue : after(30 мин) / сообщитьВМониторинг()
+
+OfflineQueue --> Done : синхронизация()\n[хост принял]\n/ снятьФлагОфлайн()
+OfflineQueue --> OfflineRejected : синхронизация()\n[хост отклонил]
+
+Done --> [*]
+Cancelled --> [*]
+OfflineRejected --> [*]
+
+@enduml
