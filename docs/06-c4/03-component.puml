@@ -1,0 +1,74 @@
+@startuml
+' ============================================================================
+'  ПР3, часть 1. Уровень 3 — Components внутри контейнера «Ядро (ATM Core)».
+'  Раскрыт ровно один контейнер — самый сложный: в нём живут правила, лимиты,
+'  офлайн-режим и инкассация.
+'  Каждый компонент имеет прототип в доменной модели ПР1; легенда трассировки
+'  внизу диаграммы привязывает компонент к пакету и классу. Соседние контейнеры
+'  показаны без раскрытия — иначе уровень смешается с L2.
+' ============================================================================
+!include <C4/C4_Component>
+
+title Уровень 3 — Components: Ядро (ATM Core)
+
+LAYOUT_TOP_DOWN()
+
+Container(ui, "Клиентский интерфейс", "Java 21, JavaFX", "Экраны операций")
+Container(console, "Служебная консоль", "Java 21, JavaFX", "Инкассация и сверка")
+
+Container_Boundary(core, "Ядро (ATM Core)") {
+
+  Component(session, "SessionManager", "Java", "Открывает и закрывает сеанс, ведёт список операций сеанса")
+  Component(auth, "CardAuthService", "Java", "Карта и PIN: чтение карты, стоп-лист, счётчик неверных PIN, блокировка")
+  Component(ops, "OperationService", "Java", "Создаёт операцию нужного вида и ведёт её по состояниям")
+  Component(limits, "LimitPolicy", "Java", "Лимит на операцию, суточный и офлайн-лимит, доступный остаток")
+  Component(dispense, "DispenseCoordinator", "Java", "Наличие банкнот, подбор номиналов, выдача, возврат по таймауту")
+  Component(offline, "OfflineModeManager", "Java", "Переход в офлайн, постановка в очередь, досылка и разбор отказов")
+  Component(collection, "CollectionService", "Java", "Двойной контроль инкассации, сверка остатка, закрытие смены и акт")
+  Component(journal, "JournalRepository", "Java", "Запись сеансов, операций и событий в локальный журнал")
+}
+
+Container(xfs, "Драйверный слой устройств", "Java 21, J/XFS", "Оборудование банкомата")
+Container(gw, "Шлюз к хосту банка", "Java 21, jPOS, ISO 8583", "Авторизация и подтверждение")
+Container(worker, "Воркер офлайн-очереди", "Java 21", "Досылка накопленных операций")
+ContainerDb(db, "Локальная БД", "SQLite (WAL)", "Журнал, стоп-лист, очередь")
+
+Rel(ui, session, "Открывает сеанс после ввода PIN", "in-process API")
+Rel(console, collection, "Открывает смену инкассации", "in-process API")
+
+Rel(session, auth, "Проверяет карту и PIN", "in-process")
+Rel(session, ops, "Создаёт операцию клиента", "in-process")
+Rel(ops, limits, "Спрашивает лимиты и остаток", "in-process")
+Rel(ops, dispense, "Просит выдать или вернуть банкноты", "in-process")
+Rel(ops, offline, "Уходит в офлайн при обрыве связи", "in-process")
+Rel(collection, journal, "Пишет акт и результат сверки", "in-process")
+
+Rel(auth, xfs, "Читает карту, принимает PIN", "J/XFS")
+Rel(dispense, xfs, "Проверяет кассеты, выдаёт банкноты", "J/XFS")
+Rel(collection, xfs, "Открывает сейф, читает датчики кассет", "J/XFS")
+Rel(ops, gw, "Авторизует, подтверждает, отменяет", "in-process API")
+Rel(offline, db, "Ведёт очередь офлайн-операций", "JDBC")
+Rel(journal, db, "Пишет журнал сеансов и операций", "JDBC")
+Rel(worker, offline, "Забирает пакет на досылку", "in-process API")
+Rel(auth, db, "Читает стоп-лист и счётчики PIN", "JDBC")
+
+Lay_D(gw, db)
+Lay_D(db, xfs)
+Lay_U(ui, session)
+Lay_U(console, collection)
+
+SHOW_LEGEND()
+
+legend right
+  **Трассировка до доменной модели ПР1**
+  SessionManager → «Операции и интеграция» → Сеанс
+  CardAuthService → «Клиенты и счета», «Устройства» → Карта, Кардридер, ПинПад
+  OperationService → «Операции и интеграция» → Операция, СнятиеНаличных, Перевод
+  LimitPolicy → «Клиенты и счета» → Карта (лимитНаОперацию, лимитВСутки, лимитОфлайн)
+  DispenseCoordinator → «Устройства» → Диспенсер, Кассета
+  OfflineModeManager → «Операции и интеграция» → ОчередьОфлайнОпераций
+  CollectionService → «Операции и интеграция» → Инкассация, Акт
+  JournalRepository → «Операции и интеграция» → Сеанс, Операция
+end legend
+
+@enduml

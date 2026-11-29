@@ -1,0 +1,57 @@
+@startuml
+' ============================================================================
+'  ПР3, часть 1. UML-диаграмма развёртывания (C4 её не покрывает).
+'  C4 L2 отвечает «какие логические единицы есть», эта диаграмма —
+'  «на каком железе они живут и по каким портам разговаривают».
+'  Банкомат — один физический узел: контроллер под управлением Windows 10 IoT
+'  и оборудование, подключённое к нему по serial/USB/GPIO.
+' ============================================================================
+!include ../../_style.puml
+
+title Диаграмма развёртывания: ПО банкомата
+
+node "Банкомат ATM-00417" as atmNode {
+
+  node "Контроллер банкомата\nWindows 10 IoT, Java 21" as ctrl {
+    artifact "atm-app.jar\nUI, ядро, шлюз, воркер, агент" as app
+    artifact "xfs-adapter.jar\nJ/XFS и драйверы производителя" as xfsa
+    database "atm.db\nSQLite (WAL)" as sqldb
+  }
+
+  node "Оборудование банкомата" as hw {
+    artifact "Кардридер\n+ пинпад EPP" as card
+    artifact "Диспенсер\n4 кассеты" as disp
+    artifact "Сейф\nи датчики" as safe
+  }
+}
+
+node "Сеть банка\nVPN-туннель" as net
+
+node "ЦОД банка" as dc {
+  node "Хост-система банка" as host {
+    artifact "ISO 8583 сервис\nавторизация, счета" as hostSvc
+  }
+  node "Система мониторинга банка" as nms {
+    artifact "SNMP-коллектор\nи веб-интерфейс" as nmsSvc
+  }
+}
+
+app --> sqldb : JDBC\nлокальный файл
+app --> xfsa : J/XFS
+xfsa --> card : USB / serial
+xfsa --> disp : serial
+xfsa --> safe : GPIO
+app --> net : ISO 8583 / TLS\nTCP 443
+app --> net : SNMP / HTTPS\nUDP 161, TCP 443
+net --> hostSvc : ISO 8583
+net --> nmsSvc : телеметрия
+
+note right of ctrl
+  Единственная точка отказа банкомата:
+  падение контроллера останавливает и выдачу,
+  и офлайн-режим. Резервирование контроллера
+  в модели не предусмотрено — это ограничение,
+  а не решение (см. ARCHITECTURE.md §8).
+end note
+
+@enduml
