@@ -1,0 +1,82 @@
+@startuml main-flow
+' ============================================================================
+'  ПР2, часть 1. Основной сценарий ВИ-2 «Снять наличные».
+'  Участники — классы доменной модели ПР1 (docs/02-domain/domain.puml):
+'  Банкомат, СнятиеНаличных (наследник Операции), Диспенсер, Кассета,
+'  ХостБанка (реализует ПлатёжныйШлюз). Актёр — Клиент.
+' ============================================================================
+!include ../../_style.puml
+
+title ВИ-2 «Снять наличные»: основной сценарий
+
+actor "Клиент" as cl
+participant "Банкомат\n(ПО)" as atm
+participant "СнятиеНаличных" as op
+participant "Диспенсер" as disp
+participant "Кассета" as cass
+participant "ХостБанка" as host
+
+cl -> atm : вставитьКарту()
+activate atm
+
+atm -> atm : прочитатьКарту()\nпроверить стоп-лист и срок действия
+cl -> atm : ввестиPIN()
+atm -> atm : проверитьPIN(шифрованный PIN)
+atm --> cl : главное меню
+
+cl -> atm : «Снять наличные», 5 000 ₽
+atm -> op : создать(карта, 5 000 ₽)
+activate op
+op -> op : проверитьЛимит()\n50 000 ₽ за операцию
+
+op --> atm : лимит не превышен
+
+atm -> host : авторизовать(оп)
+activate host
+host --> atm : код 00, доступно 12 340 ₽
+deactivate host
+
+atm -> op : зарезервировать()
+
+atm -> disp : проверитьНаличие(5000)
+activate disp
+loop по кассетам 1..4
+  disp -> cass : количество()
+  cass --> disp : 12 шт по 1 000 ₽
+end
+disp --> atm : хватает, 5 банкнот
+deactivate disp
+
+atm -> op : подобратьБанкноты()
+op --> atm : 5 × 1 000 ₽ (кассета 1)
+
+atm -> disp : выдать(5 000 ₽)
+activate disp
+disp -> cass : списать(5)
+disp --> atm : список банкнот
+deactivate disp
+
+opt нуженЧек
+  atm -> atm : напечататьЧек()
+end
+
+atm --> cl : «Заберите деньги и карту»
+
+cl -> atm : забратьБанкноты()
+atm -> disp : лотокЗанят()
+activate disp
+disp --> atm : false (банкноты забраны)
+deactivate disp
+
+atm -> op : завершить()
+atm -> host : подтвердить(оп)
+activate host
+host --> atm : Подтверждение
+deactivate host
+
+op --> atm : Завершена
+deactivate op
+atm --> cl : карта и чек
+deactivate atm
+
+@enduml
