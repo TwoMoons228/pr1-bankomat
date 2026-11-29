@@ -1,12 +1,22 @@
 name: diagrams
 
-# Рендер всех PlantUML-диаграмм из docs/ в PNG и выкладка их артефактом.
-# Локально то же самое: java -jar plantuml.jar -charset UTF-8 -tpng docs
+# Рендер всех PlantUML-диаграмм из docs/ в PNG и SVG и выкладка артефактом.
+# Локально то же самое:
+#   java -jar plantuml.jar -charset UTF-8 -tpng -failfast2 -o "$PWD/out/png" $(find docs -name '*.puml')
+# -failfast2 обязателен: без него PlantUML рисует картинку с красным текстом ошибки
+# и возвращает код 0, то есть сломанная диаграмма молча уезжает в основную ветку.
 
 on:
   push:
     branches: [main, master]
+    paths:
+      - 'docs/**/*.puml'
+      - '_style.puml'
+      - '.github/workflows/diagrams.yml'
   pull_request:
+    paths:
+      - 'docs/**/*.puml'
+      - '_style.puml'
   workflow_dispatch:
 
 jobs:
@@ -35,13 +45,26 @@ jobs:
           java -jar "$RUNNER_TEMP/plantuml.jar" -version
           java -jar "$RUNNER_TEMP/plantuml.jar" -testdot
 
-      - name: Рендер диаграмм
+      - name: Рендер PNG
         run: |
-          mkdir -p out
+          mkdir -p out/png
           MAP=$(find docs -name '*.puml' -print)
-          echo "Файлов: $(echo "$MAP" | wc -l)"
-          java -jar "$RUNNER_TEMP/plantuml.jar" -charset UTF-8 -tpng -failfast2 -o "$PWD/out" $MAP
-          ls -la out
+          echo "Файлов .puml: $(echo "$MAP" | wc -l)"
+          java -jar "$RUNNER_TEMP/plantuml.jar" -charset UTF-8 -tpng -failfast2 -o "$PWD/out/png" $MAP
+          ls -la out/png
+
+      - name: Рендер SVG
+        run: |
+          mkdir -p out/svg
+          MAP=$(find docs -name '*.puml' -print)
+          java -jar "$RUNNER_TEMP/plantuml.jar" -charset UTF-8 -tsvg -failfast2 -o "$PWD/out/svg" $MAP
+          ls out/svg | wc -l
+
+      - name: Проверка, что рендер не пустой
+        run: |
+          n=$(ls out/png/*.png | wc -l)
+          echo "PNG: $n"
+          test "$n" -ge 17 || (echo "Отрендерено меньше диаграмм, чем есть в docs/" && exit 1)
 
       - name: Выкладка артефакта
         uses: actions/upload-artifact@v4
