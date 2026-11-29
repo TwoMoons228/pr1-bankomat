@@ -1,0 +1,14 @@
+# Сгенерированные картинки не храним в репозитории: они собираются из .puml
+*.png
+*.svg
+*.pdf
+
+# Служебный мусор
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+__pycache__/
+*.pyc
+out/
+build/

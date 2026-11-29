@@ -1,0 +1,94 @@
+' ============================================================================
+'  _style.puml — общий стиль всех диаграмм проекта «ПО банкомата»
+'  ПР1 «Diagram as Code и статическая модель системы», вариант 1
+'  Подключается строкой:  !include ../../_style.puml
+' ============================================================================
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam defaultTextAlignment center
+skinparam roundcorner 8
+skinparam padding 3
+skinparam nodesep 35
+skinparam ranksep 45
+
+' ---- акторы ----
+skinparam actor {
+  BackgroundColor #E8F0FE
+  BorderColor #1A4D8F
+  FontColor #10243E
+  FontSize 13
+}
+
+' ---- варианты использования ----
+skinparam usecase {
+  BackgroundColor #F7FAFF
+  BorderColor #1A4D8F
+  FontColor #10243E
+  ArrowColor #1A4D8F
+  ArrowFontColor #3D5A80
+  ArrowFontSize 12
+}
+
+' ---- пакеты и компоненты ----
+skinparam package {
+  BackgroundColor #FBFCFE
+  BorderColor #8FA3BF
+  FontColor #10243E
+  FontStyle bold
+}
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #1A4D8F
+}
+
+' ---- классы и объекты ----
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #1A4D8F
+  HeaderBackgroundColor #E8F0FE
+  FontColor #10243E
+  HeaderFontColor #10243E
+  AttributeFontColor #10243E
+  AttributeFontSize 12
+  ArrowColor #1A4D8F
+  ArrowFontColor #3D5A80
+  ArrowFontSize 12
+  StereotypeFontSize 11
+}
+skinparam object {
+  BackgroundColor #FFFFFF
+  BorderColor #1A4D8F
+  HeaderBackgroundColor #E8F0FE
+  FontColor #10243E
+  AttributeFontSize 12
+  ArrowColor #1A4D8F
+}
+skinparam interface {
+  BackgroundColor #FFF8E1
+  BorderColor #C9A227
+}
+
+' ---- диаграмма последовательности ----
+skinparam sequence {
+  ArrowColor #1A4D8F
+  ArrowFontColor #3D5A80
+  ArrowFontSize 12
+  LifeLineBorderColor #8FA3BF
+  LifeLineBackgroundColor #E8F0FE
+  ParticipantBackgroundColor #F7FAFF
+  ParticipantBorderColor #1A4D8F
+  ParticipantFontColor #10243E
+  GroupBorderColor #8FA3BF
+  GroupBackgroundColor #FBFCFE
+}
+
+' ---- заметки ----
+skinparam note {
+  BackgroundColor #FFF8E1
+  BorderColor #C9A227
+  FontColor #4A3B00
+  FontSize 12
+}
