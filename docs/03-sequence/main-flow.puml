@@ -14,7 +14,7 @@ participant "Банкомат\n(ПО)" as atm
 participant "СнятиеНаличных" as op
 participant "Диспенсер" as disp
 participant "Кассета" as cass
-participant "ХостБанка" as host
+participant "Хост-система банка" as host
 
 cl -> atm : вставитьКарту()
 activate atm

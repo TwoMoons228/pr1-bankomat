@@ -19,14 +19,14 @@ object "<u>atm : Банкомат</u>" as atm
 object "<u>op : СнятиеНаличных</u>" as op
 object "<u>disp : Диспенсер</u>" as disp
 object "<u>cass : Кассета</u>" as cass
-object "<u>host : ХостБанка</u>" as host
+object "<u>host : Хост-система банка</u>" as host
 
 ' раскладка: банкомат в центре, устройства снизу, шлюз справа
 cl -[hidden]down- atm
 atm -[hidden]down- disp
 disp -[hidden]down- cass
 
-cl -- atm : 1: вставитьКарту()\n1.1: прочитатьКарту(), сверить стоп-лист() >
+cl -- atm : 1: вставитьКарту()\n1.1: прочитатьКарту(), получитьСтопЛист() >
 cl -- atm : 2: ввестиPIN() >
 atm -- cl : 2.1: главное меню <
 cl -- atm : 3: «Снять наличные», 5 000 ₽ >

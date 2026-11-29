@@ -13,7 +13,7 @@ actor "Клиент" as cl
 participant "Банкомат\n(ПО)" as atm
 participant "СнятиеНаличных" as op
 participant "Диспенсер" as disp
-participant "ХостБанка" as host
+participant "Хост-система банка" as host
 queue "ОчередьОфлайн-\nОпераций" as queue
 
 cl -> atm : «Снять наличные», ввести сумму
@@ -68,7 +68,7 @@ else авторизация получена (основной поток)
     atm -> op : завершить()
     atm -> host : подтвердить(оп)
   else прошло 90 с (E4 — возврат)
-    disp -> disp : затянутьБанкноты()
+    disp -> disp : забратьБанкноты()
     atm -> op : вернутьБанкноты()
     atm ->> queue : отменить(оп)
     atm --> cl : «деньги не забраны, операция отменена»
