@@ -1,0 +1,77 @@
+@startuml usecases
+' ============================================================================
+'  Диаграмма вариантов использования: ПО банкомата (вариант 1)
+'  Акторы: 4 человеческих + 1 внешняя система.
+'  Связи: ассоциации, include, extend, обобщение акторов.
+' ============================================================================
+!include ../../_style.puml
+
+left to right direction
+skinparam packageStyle rectangle
+
+' ---------- Акторы ----------
+actor "Клиент\n(держатель карты)" as Client
+actor "Сотрудник банкоматной\nслужбы" as Staff
+actor "Инкассатор" as Cashier
+actor "Оператор\nмониторинга" as Monitor
+actor "Хост-система\nбанка" as Host <<внешняя система>>
+
+' Обобщение акторов: оба сотрудника наследуют общие ВИ службы
+Staff <|-- Cashier
+Staff <|-- Monitor
+
+' ---------- Варианты использования ----------
+package "ПО банкомата (граница системы)" {
+
+  ' --- клиентские операции ---
+  usecase "ВИ-1. Аутентифицировать\nклиента по карте и PIN" as UC_Auth
+  usecase "ВИ-2. Снять наличные" as UC_Withdraw
+  usecase "ВИ-3. Запросить остаток\nпо счёту" as UC_Balance
+  usecase "ВИ-4. Перевести средства\nна другой счёт" as UC_Transfer
+
+  ' --- правила и исключения ---
+  usecase "ВИ-5. Проверить лимиты\nи доступный остаток" as UC_Limit
+  usecase "ВИ-6. Заблокировать карту\nпосле трёх неверных PIN" as UC_Block
+  usecase "ВИ-7. Изъять карту\n(стоп-лист)" as UC_Capture
+  usecase "ВИ-8. Отменить начатую\nоперацию" as UC_Cancel
+
+  ' --- служебные операции ---
+  usecase "ВИ-9. Инкассировать\nбанкомат" as UC_Collect
+  usecase "ВИ-10. Сверить остаток\nкассет с фактическим" as UC_Reconcile
+  usecase "ВИ-11. Мониторить\nсостояние банкомата" as UC_Monitor
+  usecase "ВИ-12. Синхронизировать\nофлайн-операции" as UC_Sync
+}
+
+' ---------- Ассоциации актор — ВИ ----------
+Client --> UC_Auth
+Client --> UC_Withdraw
+Client --> UC_Balance
+Client --> UC_Transfer
+
+Cashier --> UC_Collect
+Monitor --> UC_Monitor
+Host --> UC_Monitor : телеметрия
+Host --> UC_Sync
+
+' ---------- include: обязательное поведение ----------
+UC_Withdraw ..> UC_Auth : <<include>>
+UC_Balance ..> UC_Auth : <<include>>
+UC_Transfer ..> UC_Auth : <<include>>
+
+UC_Withdraw ..> UC_Limit : <<include>>
+UC_Transfer ..> UC_Limit : <<include>>
+
+UC_Collect ..> UC_Reconcile : <<include>>
+
+' ---------- extend: необязательное/условное поведение ----------
+UC_Block ..> UC_Auth : <<extend>>\n[3 неверных PIN]
+UC_Capture ..> UC_Auth : <<extend>>\n[карта в стоп-листе]
+UC_Cancel ..> UC_Withdraw : <<extend>>\n[отказ клиента]
+
+note bottom of Host
+  Внешняя система: авторизация операций,
+  стоп-листы, приём телеметрии и
+  накопленных офлайн-операций.
+end note
+
+@enduml
