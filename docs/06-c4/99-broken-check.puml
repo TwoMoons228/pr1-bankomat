@@ -1,0 +1,6 @@
+@startuml
+!include <C4/C4_Context>
+Person(a, "Тестовая персона")
+Rel(a, nonexistent, "ссылка на несуществующий элемент")
+this line is not valid plantuml syntax at all
+@enduml
